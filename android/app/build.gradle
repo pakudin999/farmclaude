@@ -1,0 +1,41 @@
+plugins { id "com.android.application" }
+
+// Kunci tandatangan datang dari persekitaran (GitHub Secrets), tak pernah disimpan dalam repo.
+def keystore = System.getenv("FARMCLAUDE_KEYSTORE")
+
+android {
+    namespace "local.farmclaude.android"
+    compileSdk 36
+    defaultConfig {
+        // Jangan ubah: data login di telefon bergantung pada ID ini.
+        applicationId "local.farmclaude.android"
+        minSdk 26
+        targetSdk 36
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1") as int)
+        versionName "0.2"
+    }
+    signingConfigs {
+        if (keystore) {
+            tetap {
+                storeFile file(keystore)
+                storeType "pkcs12"
+                storePassword System.getenv("FARMCLAUDE_KEY_PASS")
+                keyAlias "farmclaude"
+                keyPassword System.getenv("FARMCLAUDE_KEY_PASS")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (keystore) signingConfig signingConfigs.tetap
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.18.0"
+}

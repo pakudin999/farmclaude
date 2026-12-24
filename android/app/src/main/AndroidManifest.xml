@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="farmclaude UJIAN"
+        android:label="farmclaude"
         android:icon="@mipmap/ikon"
         android:allowBackup="false"
         android:theme="@android:style/Theme.Material.NoActionBar">
