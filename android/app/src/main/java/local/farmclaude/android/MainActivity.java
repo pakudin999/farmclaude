@@ -55,7 +55,6 @@ import java.util.Set;
 /** farmclaude: banyak akaun claude.ai, setiap satu dalam profil WebView sendiri. */
 public class MainActivity extends Activity {
     private static final String HOME = "https://claude.ai/";
-    private static final String USAGE = "https://claude.ai/settings/usage";
     private static final int ASK_NOTIFICATIONS = 2;
     private static final int MAX_VIEWS = 4;
     private static final long DONE_DELAY_MS = 1500; // elak "siap" palsu bila butang berkelip
@@ -134,8 +133,6 @@ public class MainActivity extends Activity {
         title.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         title.setSingleLine(true);
         bar.addView(title, new LinearLayout.LayoutParams(0, dp(52), 1));
-        bar.addView(button("Usage", v -> showUsage()),
-                new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52)));
         bar.addView(button("Muat semula", v -> {
             WebView view = current();
             if (view != null) unlessAnswering(view::reload);
@@ -251,17 +248,6 @@ public class MainActivity extends Activity {
             pages.removeView(view);
             view.destroy();
         }
-    }
-
-    /** Navigasi sahaja; app tak baca kandungan laman. */
-    private void showUsage() {
-        WebView view = current();
-        if (view == null) {
-            toast("Pilih akaun dulu.");
-            return;
-        }
-        panel.setVisibility(View.GONE);
-        unlessAnswering(() -> view.loadUrl(USAGE));
     }
 
     /** Memuat halaman lain akan memutuskan jawapan yang sedang berjalan, jadi tanya dahulu. */

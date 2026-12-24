@@ -11,7 +11,6 @@ Satu app untuk banyak akaun claude.ai, setiap satu dengan login sendiri. Ada ver
 - Tag berwarna pada akaun (sehingga 16 huruf, 8 warna).
 - Hanya claude.ai, claude.com dan anthropic.com boleh dibuka dalam panel akaun.
 - Windows sahaja: tab dan bar URL. Tab baru guna login akaun yang sama (had 12 tab setiap akaun).
-- Butang **Usage** (Windows dan Android) buka halaman usage Claude untuk akaun yang dipilih. Pelan Free mungkin tak nampak halaman itu.
 - Android: kekal hidup di latar dengan notifikasi setiap akaun yang sedang menjawab (boleh tekan **Henti**). Sesetengah telefon tetap matikan app latar.
 - Android: notis bila ada versi baru.
 
