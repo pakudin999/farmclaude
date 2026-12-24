@@ -95,5 +95,14 @@ document.getElementById('address').onsubmit = (event) => {
 for (const b of document.querySelectorAll('[data-step]')) {
   b.onclick = () => run('step', { action: b.dataset.step });
 }
+// Tab baru, supaya chat yang sedang dibuka tak diganti.
+document.getElementById('usage').onclick = async () => {
+  setNote('');
+  try {
+    await invoke('new_tab');
+    await invoke('go', { address: 'https://claude.ai/settings/usage' });
+  } catch (e) { setNote(String(e)); }
+  await refresh();
+};
 refresh().catch(() => {});
 setInterval(() => refresh().catch(() => {}), 600);

@@ -3,85 +3,113 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Muat turun farmclaude untuk Android: satu app, banyak akaun Claude, setiap satu login sendiri.">
+<meta name="theme-color" content="#1a100f">
 <title>farmclaude — muat turun</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23d81e2c' d='M2 4h12v7h-1v3h-3v-2H6v2H3v-3H2z'/%3E%3Cpath fill='%23f0763a' d='M1 1h1v2h1v2H2V3H1zM15 1h-1v2h-1v2h1V3h1z'/%3E%3Cpath fill='%231a0806' d='M3 6h2v1h1v1H4V7H3zM13 6h-2v1h-1v1h2V7h1zM5 9h6v1H5z'/%3E%3Cpath fill='%23fff3e6' d='M5 10h1v1H5zM10 10h1v1h-1z'/%3E%3C/svg%3E">
 <style>
   :root {
     --soil-0: #1a100f; --soil-1: #2c1b18; --soil-2: #3a241f;
-    --ember: #f0763a; --blood: #d81e2c; --edge: #8a5a50;
-    --ink: #f4ece9; --ink-dim: #c9b6b0;
+    --ember: #f0763a; --ink: #f4ece9; --ink-dim: #c9b6b0;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; min-height: 100vh; background: var(--soil-0); color: var(--ink);
-    font-family: "Segoe UI", system-ui, sans-serif;
+    margin: 0; background: var(--soil-0); color: var(--ink);
+    font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.5;
     display: flex; flex-direction: column; align-items: center;
-    padding: 48px 20px 80px;
+    padding: 40px 16px 56px; overflow-wrap: break-word;
   }
-  .logo { width: 72px; height: 72px; image-rendering: pixelated; margin-bottom: 16px; }
-  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: 0.3px; }
-  p.tagline { color: var(--ink-dim); margin: 0 0 32px; text-align: center; max-width: 320px; }
+  .logo { width: 80px; height: 80px; margin-bottom: 12px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  .tagline { color: var(--ink-dim); margin: 0 0 28px; text-align: center; max-width: 300px; }
+  main { width: 100%; max-width: 420px; }
   .card {
     background: var(--soil-1); border: 1px solid var(--soil-2);
-    border-radius: 16px; padding: 28px 24px; max-width: 420px; width: 100%;
+    border-radius: 16px; padding: 22px 18px; margin-bottom: 14px;
   }
   .btn {
     display: block; text-align: center; text-decoration: none;
     background: var(--ember); color: var(--soil-0); font-weight: 600;
-    font-size: 17px; padding: 16px; border-radius: 12px; margin-bottom: 10px;
+    font-size: 16px; padding: 16px 10px; border-radius: 12px; margin-bottom: 10px;
   }
   .btn:active { background: #d9632a; }
-  .meta { font-size: 13px; color: var(--ink-dim); text-align: center; margin: 0 0 28px; }
-  ol { padding-left: 22px; margin: 0; }
-  ol li { margin-bottom: 14px; line-height: 1.5; }
+  a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .meta { font-size: 13px; color: var(--ink-dim); text-align: center; margin: 0; }
+  ol, ul { padding-left: 22px; margin: 0; }
+  li { margin-bottom: 12px; }
+  li:last-child { margin-bottom: 0; }
   code { background: var(--soil-2); padding: 2px 6px; border-radius: 4px; font-size: 13px; }
-  .warn {
-    margin-top: 20px; padding: 14px; border-radius: 10px;
-    background: rgba(216,30,44,0.12); border: 1px solid rgba(216,30,44,0.4);
-    font-size: 13px; color: var(--ink-dim);
+  kbd {
+    font: 600 14px/1 "Segoe UI", system-ui, sans-serif;
+    border: 1px solid #8a5a50; border-radius: 6px; padding: 2px 7px; white-space: nowrap;
   }
-  footer { margin-top: 36px; font-size: 12px; color: var(--edge); text-align: center; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+  .tags span { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+  .warn {
+    padding: 14px; border-radius: 10px; font-size: 13px; color: var(--ink-dim);
+    background: rgba(216,30,44,0.12); border: 1px solid rgba(216,30,44,0.4);
+  }
+  footer { margin-top: 28px; font-size: 13px; color: var(--ink-dim); text-align: center; max-width: 420px; }
   footer a { color: var(--ember); }
 </style>
 </head>
 <body>
-  <svg class="logo" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-    <rect width="16" height="16" fill="none"/>
-    <g fill="#d81e2c">
-      <rect x="4" y="2" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/>
-      <rect x="3" y="3" width="2" height="1"/><rect x="11" y="3" width="2" height="1"/>
-      <rect x="4" y="4" width="8" height="6"/>
-      <rect x="3" y="10" width="10" height="3"/>
-      <rect x="4" y="13" width="2" height="1"/><rect x="10" y="13" width="2" height="1"/>
-    </g>
-    <g fill="#f0763a">
-      <rect x="4" y="2" width="1" height="2"/><rect x="11" y="2" width="1" height="2"/>
-    </g>
-    <g fill="#1a100f">
-      <rect x="6" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/>
-      <rect x="6" y="8" width="4" height="1"/>
-    </g>
+  <svg class="logo" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#d81e2c" d="M2 4h12v7h-1v3h-3v-2H6v2H3v-3H2z"/>
+    <path fill="#f0763a" d="M1 1h1v2h1v2H2V3H1zM15 1h-1v2h-1v2h1V3h1z"/>
+    <path fill="#1a0806" d="M3 6h2v1h1v1H4V7H3zM13 6h-2v1h-1v1h2V7h1zM5 9h6v1H5z"/>
+    <path fill="#fff3e6" d="M5 10h1v1H5zM10 10h1v1h-1z"/>
   </svg>
   <h1>farmclaude</h1>
-  <p class="tagline">Satu app Android, banyak akaun Claude — setiap satu login sendiri.</p>
+  <p class="tagline">Satu app Android, banyak akaun Claude. Setiap satu login sendiri.</p>
 
-  <div class="card">
-    <a class="btn" href="https://github.com/pakudin999/farmclaude/releases/latest/download/farmclaude.apk">
-      ⬇ Muat turun farmclaude.apk
-    </a>
-    <p class="meta">Percuma &middot; Android 8.0 ke atas &middot; ~1 MB</p>
+  <main>
+    <section class="card">
+      <a class="btn" href="https://github.com/pakudin999/farmclaude/releases/latest/download/farmclaude.apk">Muat turun farmclaude.apk</a>
+      <p class="meta">Percuma &middot; Android 8.0 ke atas &middot; lebih kurang 1 MB</p>
+    </section>
 
-    <ol>
-      <li>Tekan butang di atas. Fail <code>farmclaude.apk</code> akan turun ke folder <b>Download</b> telefon.</li>
-      <li>Buka fail tu. Kalau Android tunjuk amaran <b>“installing unknown apps”</b>, tekan <b>Settings</b>, hidupkan kebenaran untuk app yang kau guna (Chrome / Files), kemudian kembali dan tekan pasang lagi.</li>
-      <li>Buka farmclaude, tekan <b>“+ Tambah akaun pertama”</b>, beri nama, dan login guna <b>e-mel</b> (bukan Google).</li>
-      <li>Nak akaun kedua? Tekan nama akaun di atas untuk buka senarai, kemudian <b>“+ Tambah akaun”</b> lagi.</li>
-    </ol>
+    <section class="card">
+      <h2>Cara pasang</h2>
+      <ol>
+        <li>Tekan butang di atas. Fail <code>farmclaude.apk</code> akan masuk ke folder <b>Download</b> telefon.</li>
+        <li>Buka fail itu. Kalau Android sekat pemasangan dari sumber tidak diketahui (<b>unknown apps</b>), tekan <b>Settings</b>, benarkan app yang kau guna (Chrome atau Files), kemudian kembali dan pasang.</li>
+        <li>Buka farmclaude, tekan <kbd>+ Tambah akaun pertama</kbd>, beri nama, tekan <b>Simpan</b>, dan login guna <b>e-mel</b>. Login Google dan Apple disekat.</li>
+        <li>Nak akaun lain? Tekan nama akaun di bahagian atas untuk buka senarai, kemudian <kbd>+ Tambah akaun</kbd>.</li>
+      </ol>
+    </section>
 
-    <div class="warn">
-      ⚠️ farmclaude bukan app rasmi Anthropic — ia pembungkus web claude.ai untuk pakai banyak akaun sekaligus. Satu akaun untuk satu orang sahaja.
-    </div>
-  </div>
+    <section class="card">
+      <h2>Urus akaun</h2>
+      <ul>
+        <li><kbd>#</kbd> letak tag (sampai 16 huruf) dan pilih satu daripada 8 warna. Kosongkan teks untuk buang tag.</li>
+        <li><kbd>&#9998;</kbd> tukar nama akaun.</li>
+        <li><kbd>&#10005;</kbd> buang akaun. Login akaun itu di telefon akan dipadam.</li>
+        <li><kbd>Muat semula</kbd> di atas untuk segarkan halaman.</li>
+      </ul>
+      <div class="tags" aria-label="Contoh tag berwarna">
+        <span style="background:#f0763a;color:#1a0a05">Kerja</span>
+        <span style="background:#d81e2c;color:#fff3e6">Segera</span>
+        <span style="background:#4caf6d;color:#06170c">Peribadi</span>
+        <span style="background:#4a9de0;color:#04121f">Projek</span>
+        <span style="background:#e8b93a;color:#241a02">Kedai</span>
+        <span style="background:#a469e0;color:#150a24">Belajar</span>
+        <span style="background:#7c8a99;color:#0c1116">Simpanan</span>
+        <span style="background:#e06b9d;color:#240c17">Konten</span>
+      </div>
+    </section>
 
-  <footer>Kod sumber terbuka di <a href="https://github.com/pakudin999/farmclaude">github.com/pakudin999/farmclaude</a></footer>
+    <section class="card">
+      <h2>Semak penggunaan (Usage)</h2>
+      <p style="margin:0">Pilih akaun, tekan <b>Usage</b> di atas. Halaman usage rasmi Claude akan dibuka (pelan Free mungkin tak nampak halaman itu).</p>
+      <p>Bila Claude sedang menjawab, notifikasi tunjuk nama akaun. Tekan <b>Henti</b> untuk hentikan mod latar.</p>
+    </section>
+
+    <p class="warn">farmclaude bukan app rasmi Anthropic. Ia cuma membuka web claude.ai untuk banyak akaun. Satu akaun untuk satu orang sahaja. Muat turun fail dari dalam app belum disokong.</p>
+  </main>
+
+  <p><a href="https://github.com/pakudin999/farmclaude/releases?q=exe&amp;expanded=true">Guna Windows? Muat turun farmclaude.exe</a></p>
+  <footer>Kalau app kata WebView tidak menyokong, kemas kini <b>Android System WebView</b> di Play Store.<br>Kod sumber terbuka di <a href="https://github.com/pakudin999/farmclaude">github.com/pakudin999/farmclaude</a></footer>
 </body>
 </html>

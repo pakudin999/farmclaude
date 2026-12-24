@@ -14,6 +14,8 @@ nav { display: flex; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: n
 .icon { display: grid; place-items: center; width: var(--h-control); height: var(--h-control); flex: none;
   border-radius: var(--r1); color: var(--ink-2); }
 .icon:hover { background: var(--soil-3); color: var(--ink-1); }
+.text { flex: none; height: var(--h-control); padding: 0 var(--s3); border-radius: var(--r1); color: var(--ink-2); }
+.text:hover { background: var(--soil-3); color: var(--ink-1); }
 .tab .icon { width: var(--s5); height: var(--s5); margin-right: var(--s1); }
 #new { align-self: center; margin-left: var(--s1); position: sticky; right: 0; background: var(--soil-0); }
 

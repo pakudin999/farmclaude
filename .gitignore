@@ -3,3 +3,11 @@ src-tauri/gen/
 android/.gradle/
 android/build/
 android/app/build/
+
+# Kunci dan rahsia: jangan sekali-kali commit
+*.p12
+*.jks
+*.keystore
+*.pem
+.env
+*kunci-rahsia*/

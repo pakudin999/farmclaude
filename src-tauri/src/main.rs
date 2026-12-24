@@ -208,6 +208,18 @@ async fn rename_profile(id: uuid::Uuid, name: String, state: State<'_, AppState>
     renamed.ok_or_else(|| "Profil tak dijumpai.".into())
 }
 
+/// Tag kosong membuang tag. Warna ialah indeks palet 0 hingga 7.
+#[tauri::command]
+async fn set_tag(id: uuid::Uuid, tag: String, color: u8, state: State<'_, AppState>) -> Result<Profile, String> {
+    let tag = tag.trim();
+    if tag.chars().count() > 16 || color > 7 {
+        return Err("Tag mesti 16 huruf atau kurang.".into());
+    }
+    let (tag, color) = if tag.is_empty() { (None, None) } else { (Some(tag.to_owned()), Some(color)) };
+    let changed = lock(&state.store)?.set_tag(id, tag, color).map_err(text)?;
+    changed.ok_or_else(|| "Profil tak dijumpai.".into())
+}
+
 /// Buang akaun. Sepanjang proses ini akaun ditanda, jadi ia tak boleh dibuka semula.
 #[tauri::command]
 async fn delete_profile(id: uuid::Uuid, app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
@@ -397,7 +409,7 @@ fn main() {
             }
         }))
         .invoke_handler(tauri::generate_handler![
-            list_profiles, startup_warning, add_profile, rename_profile, delete_profile, open_profile, new_tab, select_tab, close_tab, go, step, bar_state
+            list_profiles, startup_warning, add_profile, rename_profile, set_tag, delete_profile, open_profile, new_tab, select_tab, close_tab, go, step, bar_state
         ])
         .setup(|app| {
             let dir = app.path().app_local_data_dir()?;

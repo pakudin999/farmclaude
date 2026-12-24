@@ -8,6 +8,12 @@ const SCHEMA_VERSION: u32 = 1;
 pub struct Profile {
     pub id: uuid::Uuid,
     pub name: String,
+    /// Label pendek pilihan pengguna. Hilang dalam fail lama; serde isi None.
+    #[serde(default)]
+    pub tag: Option<String>,
+    /// Indeks 0-7 ke palet warna tag tetap. Diabaikan bila `tag` kosong.
+    #[serde(default)]
+    pub tag_color: Option<u8>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -83,7 +89,7 @@ impl Store {
                     for id in profile_folders(dir) {
                         if !profiles.iter().any(|p| p.id == id) {
                             let name = format!("Akaun dipulihkan {}", profiles.len() + 1);
-                            profiles.push(Profile { id, name });
+                            profiles.push(Profile { id, name, tag: None, tag_color: None });
                         }
                     }
                     warning = Some("Senarai akaun rosak atau hilang, jadi ia dipulihkan. Semak nama akaun.".to_owned());
@@ -99,7 +105,7 @@ impl Store {
     }
 
     pub fn add(&mut self, name: &str) -> io::Result<Profile> {
-        let profile = Profile { id: uuid::Uuid::new_v4(), name: name.to_owned() };
+        let profile = Profile { id: uuid::Uuid::new_v4(), name: name.to_owned(), tag: None, tag_color: None };
         self.profiles.push(profile.clone());
         if let Err(e) = self.save() {
             self.profiles.pop();
@@ -115,6 +121,21 @@ impl Store {
         if let Err(e) = self.save() {
             if let Some(profile) = self.profiles.iter_mut().find(|p| p.id == id) {
                 profile.name = old;
+            }
+            return Err(e);
+        }
+        Ok(self.profiles.iter().find(|p| p.id == id).cloned())
+    }
+
+    /// Tukar tag. `tag: None` buang tag. Pulangkan None kalau profil tiada.
+    pub fn set_tag(&mut self, id: uuid::Uuid, tag: Option<String>, color: Option<u8>) -> io::Result<Option<Profile>> {
+        let Some(profile) = self.profiles.iter_mut().find(|p| p.id == id) else { return Ok(None) };
+        let old_tag = std::mem::replace(&mut profile.tag, tag);
+        let old_color = std::mem::replace(&mut profile.tag_color, color);
+        if let Err(e) = self.save() {
+            if let Some(profile) = self.profiles.iter_mut().find(|p| p.id == id) {
+                profile.tag = old_tag;
+                profile.tag_color = old_color;
             }
             return Err(e);
         }
@@ -172,6 +193,22 @@ mod tests {
         store.remove(b.id)?;
         let names: Vec<String> = Store::load(&dir)?.profiles.into_iter().map(|p| p.name).collect();
         assert_eq!(names, ["Kerja"]);
+        fs::remove_dir_all(dir)
+    }
+
+    #[test]
+    fn tag_kekal_dan_fail_lama_tanpa_tag_dibaca() -> io::Result<()> {
+        let dir = temp();
+        fs::create_dir_all(&dir)?;
+        let id = uuid::Uuid::new_v4();
+        fs::write(dir.join("profiles.json"), format!(r#"{{"schema_version":1,"profiles":[{{"id":"{id}","name":"Lama"}}]}}"#))?;
+        let mut store = Store::load(&dir)?;
+        assert!(store.profiles[0].tag.is_none());
+        store.set_tag(id, Some("Kerja".to_owned()), Some(3))?;
+        let loaded = Store::load(&dir)?;
+        assert_eq!((loaded.profiles[0].tag.as_deref(), loaded.profiles[0].tag_color), (Some("Kerja"), Some(3)));
+        Store::load(&dir)?.set_tag(id, None, None)?;
+        assert!(Store::load(&dir)?.profiles[0].tag.is_none());
         fs::remove_dir_all(dir)
     }
 

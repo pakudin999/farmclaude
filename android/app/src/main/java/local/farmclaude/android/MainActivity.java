@@ -1,16 +1,25 @@
 package local.farmclaude.android;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.InputFilter;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -35,21 +44,60 @@ import androidx.webkit.ProfileStore;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
 /** farmclaude: banyak akaun claude.ai, setiap satu dalam profil WebView sendiri. */
 public class MainActivity extends Activity {
     private static final String HOME = "https://claude.ai/";
+    private static final String USAGE = "https://claude.ai/settings/usage";
+    private static final int ASK_NOTIFICATIONS = 2;
+    private static final int MAX_VIEWS = 4;
+    private static final long DONE_DELAY_MS = 1500; // elak "siap" palsu bila butang berkelip
+    // Satu-satunya petunjuk "sedang menjawab". BOLEH ROSAK bila claude.ai tukar label atau bahasa;
+    // kalau tak jumpa, tiada notifikasi akaun ditunjukkan.
+    private static final String STOP_SELECTOR = "button[aria-label=\"Stop response\"]";
+    // Hanya semak kewujudan butang. Tak baca teks, tak klik apa-apa. MutationObserver dipakai
+    // sebab pemasa JS dilambatkan bila WebView tak nampak.
+    // "1" = sedang menjawab, "0" = butang hilang, "2" = hilang sebab tukar halaman (tak pasti).
+    private static final String WATCHER = "(function(){"
+            + "if(window!==window.top||!window.farmclaudeStatus)return;"
+            + "var on=false,path='';"
+            + "function check(){"
+            + "var now=!!document.querySelector('" + STOP_SELECTOR + "');"
+            + "if(now){path=location.pathname;}"
+            + "if(now===on)return;"
+            + "on=now;"
+            + "window.farmclaudeStatus.postMessage(now?'1':(path===location.pathname?'0':'2'));"
+            + "}"
+            + "new MutationObserver(check).observe(document,"
+            + "{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label']});"
+            + "check();"
+            + "})();";
     private static final String[] DOMAINS = {"claude.ai", "claude.com", "anthropic.com"};
     private static final int SOIL = Color.rgb(26, 16, 15);
     private static final int SOIL_2 = Color.rgb(44, 27, 24);
     private static final int EMBER = Color.rgb(240, 118, 58);
     private static final int BLOOD = Color.rgb(216, 30, 44);
     private static final int PICK_FILE = 1;
+    // Palet tag (latar, teks), sama dengan versi Windows.
+    private static final int[] TAG_BG = {0xFFF0763A, 0xFFD81E2C, 0xFF4CAF6D, 0xFF4A9DE0,
+            0xFFE8B93A, 0xFFA469E0, 0xFF7C8A99, 0xFFE06B9D};
+    private static final int[] TAG_FG = {0xFF1A0A05, 0xFFFFF3E6, 0xFF06170C, 0xFF04121F,
+            0xFF241A02, 0xFF150A24, 0xFF0C1116, 0xFF240C17};
+    private static final String[] TAG_NAMES = {"Oren", "Merah", "Hijau", "Biru",
+            "Emas", "Ungu", "Kelabu", "Merah jambu"};
 
-    private final Map<String, WebView> views = new HashMap<>();
+    // Susunan = paling lama digunakan dahulu.
+    private final Map<String, WebView> views = new LinkedHashMap<>();
+    private final Set<String> busy = new HashSet<>();
+    private final Map<String, Runnable> finishing = new HashMap<>();
+    private final Handler main = new Handler(Looper.getMainLooper());
     private Accounts accounts;
     private Accounts.Account active;
     private FrameLayout pages;
@@ -85,6 +133,8 @@ public class MainActivity extends Activity {
         title.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         title.setSingleLine(true);
         bar.addView(title, new LinearLayout.LayoutParams(0, dp(52), 1));
+        bar.addView(button("Usage", v -> showUsage()),
+                new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52)));
         bar.addView(button("Muat semula", v -> {
             WebView view = current();
             if (view != null) view.reload();
@@ -102,9 +152,114 @@ public class MainActivity extends Activity {
         stage.addView(panel);
         root.addView(stage, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
-        Accounts.Account last = accounts.find(accounts.last());
-        if (last != null) open(last);
+        KeepAliveService.clearStale(this);
+        Accounts.Account first = state == null
+                ? accounts.find(getIntent().getStringExtra(KeepAliveService.EXTRA_ACCOUNT)) : null;
+        if (first == null) first = accounts.find(accounts.last());
+        if (first != null) openByUser(first);
         else showPanel();
+        if (state == null) UpdateCheck.run(this);
+    }
+
+    /** Notifikasi akaun ditekan. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (accounts == null) return;
+        Accounts.Account account = accounts.find(intent.getStringExtra(KeepAliveService.EXTRA_ACCOUNT));
+        if (account != null) openByUser(account);
+    }
+
+    /**
+     * Buka akaun atas tindakan pengguna, lalu hidupkan ciri latar. Pemulihan renderer
+     * guna open() terus, supaya "Henti" tak dibatalkan dan tiada permulaan dari latar.
+     */
+    private void openByUser(Accounts.Account account) {
+        open(account);
+        KeepAliveService.start(this);
+        showBusyAgain();
+        askNotificationsOnce();
+    }
+
+    private void showBusyAgain() {
+        for (String id : busy) {
+            Accounts.Account account = accounts.find(id);
+            if (account != null) KeepAliveService.showBusy(this, account);
+        }
+    }
+
+    private void askNotificationsOnce() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        SharedPreferences prefs = getSharedPreferences("latar", MODE_PRIVATE);
+        if (prefs.getBoolean("dahTanyaNotis", false)) return;
+        prefs.edit().putBoolean("dahTanyaNotis", true).apply();
+        requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, ASK_NOTIFICATIONS);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        // Hantar semula notifikasi yang tersorok sebelum kebenaran diberi.
+        if (request == ASK_NOTIFICATIONS && results.length > 0
+                && results[0] == PackageManager.PERMISSION_GRANTED) {
+            KeepAliveService.start(this);
+            showBusyAgain();
+        }
+    }
+
+    /** Status daripada WATCHER untuk satu akaun. */
+    private void onStatus(String id, String status) {
+        Accounts.Account account = accounts.find(id);
+        if (account == null) return;
+        if ("1".equals(status)) {
+            Runnable waiting = finishing.remove(id);
+            if (waiting != null) main.removeCallbacks(waiting);
+            busy.add(id);
+            KeepAliveService.showBusy(this, account);
+        } else if ("0".equals(status)) {
+            if (!busy.contains(id) || finishing.containsKey(id)) return;
+            Runnable done = () -> {
+                finishing.remove(id);
+                busy.remove(id);
+                KeepAliveService.showDone(this, account);
+                trimViews();
+            };
+            finishing.put(id, done);
+            main.postDelayed(done, DONE_DELAY_MS);
+        } else {
+            forget(id);
+        }
+    }
+
+    /** Berhenti jejak jawapan yang tak dapat dipastikan siap; jangan dakwa "dah siap". */
+    private void forget(String id) {
+        Runnable waiting = finishing.remove(id);
+        if (waiting != null) main.removeCallbacks(waiting);
+        if (busy.remove(id)) KeepAliveService.clear(this, id);
+    }
+
+    /** Had WebView hidup: buang yang paling lama tak digunakan, kecuali yang aktif atau sedang menjawab. */
+    private void trimViews() {
+        for (String id : new ArrayList<>(views.keySet())) {
+            if (views.size() <= MAX_VIEWS) return;
+            if ((active != null && active.id.equals(id)) || busy.contains(id)) continue;
+            WebView view = views.remove(id);
+            WebViewCompat.getProfile(view).getCookieManager().flush();
+            pages.removeView(view);
+            view.destroy();
+        }
+    }
+
+    /** Navigasi sahaja; app tak baca kandungan laman. */
+    private void showUsage() {
+        WebView view = current();
+        if (view == null) {
+            toast("Pilih akaun dulu.");
+            return;
+        }
+        panel.setVisibility(View.GONE);
+        view.loadUrl(USAGE);
     }
 
     /** Profil yang dibuang hanya boleh dipadam sebelum ia dimuatkan semula. */
@@ -122,17 +277,19 @@ public class MainActivity extends Activity {
     }
 
     private void open(Accounts.Account account) {
-        WebView view = views.get(account.id);
+        WebView view = views.remove(account.id);
         if (view == null) {
             view = create(account.id);
-            views.put(account.id, view);
             pages.addView(view);
         }
+        views.put(account.id, view); // masuk semula di hujung = paling baru digunakan
         for (WebView other : views.values()) other.setVisibility(other == view ? View.VISIBLE : View.GONE);
         active = account;
         accounts.setLast(account.id);
         title.setText(account.name + "  \u25BE");
         panel.setVisibility(View.GONE);
+        trimViews();
+        if (!busy.contains(account.id)) KeepAliveService.clear(this, account.id);
     }
 
     private WebView current() {
@@ -148,21 +305,30 @@ public class MainActivity extends Activity {
         rows.removeAllViews();
         for (Accounts.Account account : accounts.list) {
             LinearLayout row = new LinearLayout(this);
-            Button name = button(account.name, v -> open(account));
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            Button name = button(account.name, v -> openByUser(account));
             name.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
             name.setTextColor(account == active ? EMBER : Color.WHITE);
-            row.addView(name, new LinearLayout.LayoutParams(0, dp(56), 1));
-            Button rename = button("\u270E", v -> askName("Tukar nama", account.name, text -> {
+            name.setSingleLine(true);
+            name.setEllipsize(TextUtils.TruncateAt.END);
+            // Tag di bawah nama supaya nama tak terhimpit pada skrin sempit.
+            LinearLayout column = new LinearLayout(this);
+            column.setOrientation(LinearLayout.VERTICAL);
+            column.addView(name, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(account.tag == null ? 56 : 40)));
+            if (account.tag != null) column.addView(badge(account), badgeParams());
+            row.addView(column, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            row.addView(icon("#", "Tag " + account.name, v -> askTag(account)), iconParams());
+            row.addView(icon("\u270E", "Tukar nama " + account.name, v -> askName("Tukar nama", account.name, text -> {
                 accounts.rename(account, text);
+                if (busy.contains(account.id)) KeepAliveService.showBusy(this, account);
+                else KeepAliveService.clear(this, account.id);
                 if (account == active) title.setText(text + "  \u25BE");
                 showPanel();
-            }));
-            rename.setContentDescription("Tukar nama " + account.name);
-            row.addView(rename);
-            Button delete = button("\u2715", v -> askDelete(account));
-            delete.setContentDescription("Buang " + account.name);
+            })), iconParams());
+            Button delete = icon("\u2715", "Buang " + account.name, v -> askDelete(account));
             delete.setTextColor(BLOOD);
-            row.addView(delete);
+            row.addView(delete, iconParams());
             rows.addView(row);
         }
         if (accounts.list.isEmpty()) {
@@ -181,7 +347,7 @@ public class MainActivity extends Activity {
             rows.addView(steps);
         }
         Button add = button(accounts.list.isEmpty() ? "+ Tambah akaun pertama" : "+ Tambah akaun", v ->
-                askName("Akaun baru", "Akaun " + (accounts.list.size() + 1), text -> open(accounts.add(text))));
+                askName("Akaun baru", "Akaun " + (accounts.list.size() + 1), text -> openByUser(accounts.add(text))));
         add.setTextColor(EMBER);
         add.setTextSize(accounts.list.isEmpty() ? 17 : 14);
         rows.addView(add, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(accounts.list.isEmpty() ? 64 : 56)));
@@ -209,6 +375,112 @@ public class MainActivity extends Activity {
                 .show();
     }
 
+    private static int tagIndex(int color) {
+        return color < 0 || color >= TAG_BG.length ? 0 : color;
+    }
+
+    private TextView badge(Accounts.Account account) {
+        int color = tagIndex(account.tagColor);
+        TextView badge = label(account.tag, 11);
+        badge.setTextColor(TAG_FG[color]);
+        badge.setTypeface(Typeface.DEFAULT_BOLD);
+        badge.setSingleLine(true);
+        badge.setEllipsize(TextUtils.TruncateAt.END);
+        badge.setMaxWidth(dp(180));
+        badge.setPadding(dp(8), dp(2), dp(8), dp(2));
+        GradientDrawable pill = new GradientDrawable();
+        pill.setCornerRadius(dp(999));
+        pill.setColor(TAG_BG[color]);
+        badge.setBackground(pill);
+        return badge;
+    }
+
+    private LinearLayout.LayoutParams badgeParams() {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.setMargins(dp(14), 0, 0, dp(6));
+        return params;
+    }
+
+    /** Butang simbol kecil di hujung baris akaun. */
+    private Button icon(String symbol, String description, View.OnClickListener click) {
+        Button button = button(symbol, click);
+        button.setPadding(0, 0, 0, 0);
+        button.setMinWidth(0);
+        button.setMinimumWidth(0);
+        button.setContentDescription(description);
+        return button;
+    }
+
+    private LinearLayout.LayoutParams iconParams() {
+        return new LinearLayout.LayoutParams(dp(44), dp(56));
+    }
+
+    private void askTag(Accounts.Account account) {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setFilters(new InputFilter[] {new InputFilter.LengthFilter(16)});
+        input.setHint("Tag, contohnya Kerja");
+        if (account.tag != null) {
+            input.setText(account.tag);
+            input.selectAll();
+        }
+
+        int[] picked = {tagIndex(account.tagColor)};
+        View[] dots = new View[TAG_BG.length];
+        LinearLayout colors = new LinearLayout(this); // dua baris, 4 warna setiap satu
+        colors.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout line = null;
+        for (int i = 0; i < dots.length; i++) {
+            if (i % 4 == 0) {
+                line = new LinearLayout(this);
+                colors.addView(line);
+            }
+            final int index = i;
+            View dot = new View(this);
+            dot.setContentDescription("Warna " + TAG_NAMES[i]);
+            dot.setOnClickListener(v -> {
+                picked[0] = index;
+                paintDots(dots, index);
+            });
+            dots[i] = dot;
+            FrameLayout cell = new FrameLayout(this);
+            cell.addView(dot, new FrameLayout.LayoutParams(dp(32), dp(32), Gravity.CENTER));
+            line.addView(cell, new LinearLayout.LayoutParams(0, dp(44), 1));
+        }
+        paintDots(dots, picked[0]);
+
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(16), dp(8), dp(16), 0);
+        body.addView(input);
+        body.addView(colors);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(body);
+        new AlertDialog.Builder(this)
+                .setTitle("Tag untuk " + account.name)
+                .setView(scroll)
+                .setNegativeButton("Batal", null)
+                .setPositiveButton("Simpan", (d, w) -> {
+                    // Teks kosong = buang tag.
+                    String text = input.getText().toString().trim();
+                    accounts.setTag(account, text.isEmpty() ? null : text, picked[0]);
+                    showPanel();
+                })
+                .show();
+    }
+
+    private void paintDots(View[] dots, int picked) {
+        for (int i = 0; i < dots.length; i++) {
+            GradientDrawable circle = new GradientDrawable();
+            circle.setShape(GradientDrawable.OVAL);
+            circle.setColor(TAG_BG[i]);
+            if (i == picked) circle.setStroke(dp(2), Color.WHITE);
+            dots[i].setBackground(circle);
+            dots[i].setSelected(i == picked); // untuk pembaca skrin
+        }
+    }
+
     private void askDelete(Accounts.Account account) {
         new AlertDialog.Builder(this)
                 .setTitle("Buang " + account.name + "?")
@@ -224,6 +496,8 @@ public class MainActivity extends Activity {
         profile.getCookieManager().removeAllCookies(null);
         profile.getCookieManager().flush();
         profile.getWebStorage().deleteAllData();
+        forget(account.id);
+        KeepAliveService.clear(this, account.id);
         WebView view = views.remove(account.id);
         if (view != null) {
             view.clearCache(true);
@@ -235,6 +509,7 @@ public class MainActivity extends Activity {
             active = null;
             title.setText("Akaun");
         }
+        if (views.isEmpty()) KeepAliveService.stop(this);
         showPanel();
     }
 
@@ -248,7 +523,22 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         view.setDownloadListener((url, agent, disposition, type, length) ->
                 toast("Muat turun fail belum disokong dalam versi ini."));
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+                && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            Set<String> origins = Collections.singleton("https://claude.ai");
+            WebViewCompat.addWebMessageListener(view, "farmclaudeStatus", origins,
+                    (w, message, origin, mainFrame, reply) -> {
+                        // Abaikan mesej lewat daripada WebView yang dah dimusnahkan.
+                        if (mainFrame && views.get(profile) == w) onStatus(profile, message.getData());
+                    });
+            WebViewCompat.addDocumentStartJavaScript(view, WATCHER, origins);
+        }
         view.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageStarted(WebView w, String url, Bitmap favicon) {
+                forget(profile); // muat halaman baru: status lama tak sah lagi
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest request) {
                 if (!request.isForMainFrame() || allowed(request.getUrl())) return false;
@@ -260,6 +550,7 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean onRenderProcessGone(WebView w, RenderProcessGoneDetail detail) {
+                forget(profile);
                 views.remove(profile);
                 pages.removeView(w);
                 w.destroy();
@@ -354,7 +645,16 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        // Sengaja tak panggil WebView.onPause()/pauseTimers(): halaman dibiarkan jalan di latar.
         for (WebView view : views.values()) WebViewCompat.getProfile(view).getCookieManager().flush();
+    }
+
+    @Override
+    protected void onDestroy() {
+        // WebView activity ni tak boleh dipakai lagi, jadi status "sedang menjawab" pun tamat.
+        for (String id : new ArrayList<>(busy)) forget(id);
+        if (isFinishing()) KeepAliveService.stop(this);
+        super.onDestroy();
     }
 
     @Override

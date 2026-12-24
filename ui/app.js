@@ -4,6 +4,7 @@ const msg = document.getElementById('msg');
 const submit = document.getElementById('submit');
 const SVG = 'http://www.w3.org/2000/svg';
 const PLOTS = 5;
+const TAG_COLOURS = ['Oren', 'Merah', 'Hijau', 'Biru', 'Emas', 'Ungu', 'Kelabu', 'Merah jambu'];
 let active = null;
 // Baris yang sedang ditukar nama atau menunggu pengesahan buang: { id, kind }.
 let mode = null;
@@ -52,12 +53,18 @@ function viewRow(profile, index) {
   const li = el('li');
   const button = el('button', 'row');
   button.dataset.id = profile.id;
-  button.title = profile.name;
+  button.title = profile.tag ? `${profile.name} · ${profile.tag}` : profile.name;
   button.setAttribute('aria-current', String(profile.id === active));
   button.append(tile(index), el('span', 'name', profile.name));
+  if (profile.tag) {
+    const badge = el('span', 'badge', profile.tag);
+    paint(badge, profile.tag_color);
+    button.append(badge);
+  }
   button.onclick = () => run(() => open(profile.id));
   const acts = el('span', 'acts');
   acts.append(
+    iconButton('tag', `Tag ${profile.name}`, () => setMode({ id: profile.id, kind: 'tag' })),
     iconButton('edit', `Tukar nama ${profile.name}`, () => setMode({ id: profile.id, kind: 'edit' })),
     iconButton('trash', `Buang ${profile.name}`, () => setMode({ id: profile.id, kind: 'delete' }), 'danger'),
   );
@@ -69,6 +76,7 @@ function editRow(profile, index) {
   const li = el('li');
   const form = el('form', 'edit');
   const input = el('input');
+  input.dataset.key = `edit:${profile.id}`;
   input.value = profile.name;
   input.maxLength = 40;
   input.required = true;
@@ -86,6 +94,56 @@ function editRow(profile, index) {
       focusRow(profile.id);
     });
   };
+  li.append(form);
+  return li;
+}
+
+function paint(node, colour) {
+  node.style.setProperty('--tag', `var(--tag-${colour ?? 0})`);
+  node.style.setProperty('--tag-ink', `var(--tag-${colour ?? 0}-ink)`);
+}
+
+function tagRow(profile, index) {
+  const li = el('li');
+  const form = el('form', 'tagger');
+  const line = el('div', 'edit');
+  const input = el('input');
+  input.dataset.key = `tag:${profile.id}`;
+  input.value = profile.tag ?? '';
+  input.maxLength = 16;
+  input.placeholder = 'Tag (kosongkan untuk buang)';
+  input.setAttribute('aria-label', `Tag untuk ${profile.name}`);
+  const save = iconButton('check', 'Simpan tag', null);
+  save.type = 'submit';
+  line.append(tile(index), input, save, iconButton('close', 'Batal', () => leave(profile.id)));
+  let colour = mode.colour ?? profile.tag_color ?? 0;
+  const swatches = el('div', 'swatches');
+  swatches.setAttribute('role', 'group');
+  swatches.setAttribute('aria-label', 'Warna tag');
+  TAG_COLOURS.forEach((name, i) => {
+    const swatch = el('button', 'swatch');
+    swatch.type = 'button';
+    swatch.title = name;
+    swatch.setAttribute('aria-label', name);
+    swatch.setAttribute('aria-pressed', String(i === colour));
+    paint(swatch, i);
+    swatch.onclick = () => {
+      mode.colour = colour = i;
+      [...swatches.children].forEach((s, j) => s.setAttribute('aria-pressed', String(j === i)));
+    };
+    swatches.append(swatch);
+  });
+  form.onkeydown = (event) => { if (event.key === 'Escape') leave(profile.id); };
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    run(async () => {
+      await invoke('set_tag', { id: profile.id, tag: input.value, color: colour });
+      mode = null;
+      await render();
+      focusRow(profile.id);
+    });
+  };
+  form.append(line, swatches);
   li.append(form);
   return li;
 }
@@ -128,9 +186,11 @@ async function leave(id) {
 async function render() {
   const profiles = await invoke('list_profiles');
   // Teks yang sedang ditaip dalam kotak tukar nama dikekalkan.
-  const typed = list.querySelector('.edit input')?.value;
+  const old = list.querySelector('.edit input');
+  const typed = mode && old?.dataset.key === `${mode.kind}:${mode.id}` ? old.value : undefined;
   list.replaceChildren(...profiles.map((profile, index) => {
     if (mode?.id !== profile.id) return viewRow(profile, index);
+    if (mode.kind === 'tag') return tagRow(profile, index);
     return mode.kind === 'edit' ? editRow(profile, index) : deleteRow(profile);
   }));
   document.getElementById('empty').hidden = profiles.length > 0;

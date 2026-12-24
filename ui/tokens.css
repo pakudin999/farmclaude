@@ -20,6 +20,14 @@
   --plot-4: #e2573a;
   --plot-5: #ff7d6b;
   --plot-ink: #1a0806;
+  --tag-0: #f0763a; --tag-0-ink: #1a0a05;
+  --tag-1: #d81e2c; --tag-1-ink: #fff3e6;
+  --tag-2: #4caf6d; --tag-2-ink: #06170c;
+  --tag-3: #4a9de0; --tag-3-ink: #04121f;
+  --tag-4: #e8b93a; --tag-4-ink: #241a02;
+  --tag-5: #a469e0; --tag-5-ink: #150a24;
+  --tag-6: #7c8a99; --tag-6-ink: #0c1116;
+  --tag-7: #e06b9d; --tag-7-ink: #240c17;
   --logo-eye: #1a0605;
   --logo-fang: #fff3e6;
 
@@ -39,6 +47,10 @@
   --h-tabs: 36px;
   --h-address: 44px;
   --tile: 26px;
+  --swatch: 20px;
+  --h-badge: 18px;
+  --r-pill: 999px;
+  --badge-max: 12ch;
   --h-small: 26px;
   --icon: 16px;
   --tab-max: 220px;

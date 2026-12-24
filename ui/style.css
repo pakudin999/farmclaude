@@ -40,7 +40,19 @@ li:hover .acts, li:focus-within .acts { display: flex; }
 .confirm .danger { background: var(--warn); border-color: var(--warn); color: var(--plot-ink); font-weight: 600; }
 .confirm .danger:hover { background: var(--warn); filter: brightness(1.08); }
 
-.name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.badge { flex: 0 1 auto; min-width: 0; max-width: var(--badge-max); height: var(--h-badge); padding: 0 var(--s2); margin-left: auto;
+  border-radius: var(--r-pill); background: var(--tag); color: var(--tag-ink); font-size: var(--t-1); font-weight: 600;
+  line-height: var(--h-badge); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tagger { flex: 1; min-width: 0; padding: var(--s2) var(--s2) var(--s3) var(--s4); background: var(--soil-2); }
+.tagger .edit { padding: 0; height: var(--h-control); }
+.swatches { display: flex; flex-wrap: wrap; gap: var(--s1); padding-top: var(--s2); }
+.swatch { flex: none; width: var(--swatch); height: var(--swatch); border-radius: var(--r-pill); background: var(--tag);
+  border: var(--ring) solid transparent; }
+.swatch:focus-visible { outline-offset: var(--ring); }
+.swatch:hover { filter: brightness(1.12); }
+.swatch[aria-pressed="true"] { border-color: var(--ink-1); }
+li:hover .badge, li:focus-within .badge { display: none; }
+.name { flex: 1 1 4ch; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 #empty { padding: 0 var(--s4) var(--s4); }
 #empty h2 { font-size: var(--t-2); font-weight: 600; margin-bottom: var(--s1); }

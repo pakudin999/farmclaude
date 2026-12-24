@@ -18,6 +18,8 @@ final class Accounts {
     static final class Account {
         final String id;
         String name;
+        String tag; // null = tiada tag
+        int tagColor; // indeks palet 0-7
 
         Account(String id, String name) {
             this.id = id;
@@ -34,7 +36,11 @@ final class Accounts {
             JSONArray array = new JSONArray(prefs.getString("senarai", "[]"));
             for (int i = 0; i < array.length(); i++) {
                 JSONObject o = array.getJSONObject(i);
-                list.add(new Account(o.getString("id"), o.getString("nama")));
+                Account account = new Account(o.getString("id"), o.getString("nama"));
+                // Data lama tiada medan tag; optString/optInt beri nilai lalai.
+                account.tag = cleanTag(o.optString("tag", ""));
+                account.tagColor = cleanColor(o.optInt("warnaTag", 0));
+                list.add(account);
             }
         } catch (JSONException e) {
             throw new IllegalStateException("Senarai akaun rosak", e);
@@ -51,6 +57,24 @@ final class Accounts {
     void rename(Account account, String name) {
         account.name = name;
         save();
+    }
+
+    /** Tag null atau kosong bermaksud buang tag. */
+    void setTag(Account account, String tag, int color) {
+        account.tag = cleanTag(tag);
+        account.tagColor = cleanColor(color);
+        save();
+    }
+
+    private static String cleanTag(String tag) {
+        if (tag == null) return null;
+        tag = tag.trim();
+        if (tag.length() > 16) tag = tag.substring(0, 16).trim();
+        return tag.isEmpty() ? null : tag;
+    }
+
+    private static int cleanColor(int color) {
+        return color < 0 || color > 7 ? 0 : color;
     }
 
     void remove(Account account) {
@@ -85,7 +109,11 @@ final class Accounts {
     private void save() {
         JSONArray array = new JSONArray();
         try {
-            for (Account a : list) array.put(new JSONObject().put("id", a.id).put("nama", a.name));
+            for (Account a : list) {
+                JSONObject o = new JSONObject().put("id", a.id).put("nama", a.name);
+                if (a.tag != null) o.put("tag", a.tag).put("warnaTag", a.tagColor);
+                array.put(o);
+            }
         } catch (JSONException e) {
             throw new IllegalStateException(e);
         }
