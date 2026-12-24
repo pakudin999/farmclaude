@@ -22,6 +22,7 @@ public class KeepAliveService extends Service {
 
     private static final String STOP = "local.farmclaude.android.HENTI";
     private static final String CHANNEL = "latar";
+    private static final String DONE_CHANNEL = "siap";
     private static final String GROUP = "farmclaude";
     private static final int SERVICE_ID = 1;
     private static final int SUMMARY_ID = 2;
@@ -60,8 +61,13 @@ public class KeepAliveService extends Service {
 
     static void showDone(Context context, Accounts.Account account) {
         if (!running) return;
+        NotificationChannel done = new NotificationChannel(DONE_CHANNEL, "Jawapan selesai",
+                NotificationManager.IMPORTANCE_DEFAULT);
+        manager(context).createNotificationChannel(done);
         Notification notification = accountBuilder(context, account)
-                .setContentTitle(account.name + ": dah siap")
+                .setChannelId(DONE_CHANNEL)
+                // Bukan "berjaya": Stop dan ralat pun menamatkan jawapan.
+                .setContentTitle(account.name + ": selesai menjawab")
                 .setAutoCancel(true)
                 .build();
         manager(context).notify(account.id, ACCOUNT_ID, notification);

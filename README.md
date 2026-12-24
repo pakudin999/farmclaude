@@ -27,7 +27,7 @@ Kalau app kata WebView telefon tak sokong profil berasingan, kemas kini "Android
 
 ## Windows
 
-Belum ada muat turun awam. Fail `farmclaude.exe` cuma ada sebagai artifact GitHub Actions: buka tab **Actions**, pilih workflow **bina**, buka satu run yang berjaya, dan muat turun `farmclaude-windows`. Perlu login GitHub, dan artifact disimpan 14 hari sahaja. Komputer perlu ada WebView2 Runtime.
+Muat turun `farmclaude.exe` dari [senarai keluaran exe](https://github.com/pakudin999/farmclaude/releases?q=exe&expanded=true). Fail ini tidak ditandatangani, jadi Windows SmartScreen mungkin beri amaran. Komputer perlu ada WebView2 Runtime.
 
 ## Bina sendiri
 

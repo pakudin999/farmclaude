@@ -98,6 +98,7 @@ public class MainActivity extends Activity {
     private final Set<String> busy = new HashSet<>();
     private final Map<String, Runnable> finishing = new HashMap<>();
     private final Handler main = new Handler(Looper.getMainLooper());
+    private boolean resumed;
     private Accounts accounts;
     private Accounts.Account active;
     private FrameLayout pages;
@@ -137,7 +138,7 @@ public class MainActivity extends Activity {
                 new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52)));
         bar.addView(button("Muat semula", v -> {
             WebView view = current();
-            if (view != null) view.reload();
+            if (view != null) unlessAnswering(view::reload);
         }), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52)));
         root.addView(bar);
 
@@ -222,7 +223,8 @@ public class MainActivity extends Activity {
             Runnable done = () -> {
                 finishing.remove(id);
                 busy.remove(id);
-                KeepAliveService.showDone(this, account);
+                if (resumed && active != null && active.id.equals(id)) KeepAliveService.clear(this, id);
+                else KeepAliveService.showDone(this, account);
                 trimViews();
             };
             finishing.put(id, done);
@@ -259,7 +261,21 @@ public class MainActivity extends Activity {
             return;
         }
         panel.setVisibility(View.GONE);
-        view.loadUrl(USAGE);
+        unlessAnswering(() -> view.loadUrl(USAGE));
+    }
+
+    /** Memuat halaman lain akan memutuskan jawapan yang sedang berjalan, jadi tanya dahulu. */
+    private void unlessAnswering(Runnable action) {
+        if (active == null || !busy.contains(active.id)) {
+            action.run();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Claude sedang menjawab")
+                .setMessage("Teruskan? Paparan jawapan ini akan terputus.")
+                .setPositiveButton("Teruskan", (dialog, which) -> action.run())
+                .setNegativeButton("Tunggu", null)
+                .show();
     }
 
     /** Profil yang dibuang hanya boleh dipadam sebelum ia dimuatkan semula. */
@@ -643,7 +659,15 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        resumed = true;
+        if (active != null && !busy.contains(active.id)) KeepAliveService.clear(this, active.id);
+    }
+
+    @Override
     protected void onPause() {
+        resumed = false;
         super.onPause();
         // Sengaja tak panggil WebView.onPause()/pauseTimers(): halaman dibiarkan jalan di latar.
         for (WebView view : views.values()) WebViewCompat.getProfile(view).getCookieManager().flush();
@@ -653,7 +677,12 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         // WebView activity ni tak boleh dipakai lagi, jadi status "sedang menjawab" pun tamat.
         for (String id : new ArrayList<>(busy)) forget(id);
-        if (isFinishing()) KeepAliveService.stop(this);
+        for (WebView view : views.values()) {
+            pages.removeView(view);
+            view.destroy();
+        }
+        views.clear();
+        KeepAliveService.stop(this);
         super.onDestroy();
     }
 
@@ -665,6 +694,8 @@ public class MainActivity extends Activity {
         }
         WebView view = accounts == null ? null : current();
         if (view != null && view.canGoBack()) view.goBack();
+        // Jangan tamatkan Activity: WebView semua akaun akan mati bersamanya.
+        else if (!views.isEmpty()) moveTaskToBack(true);
         else super.onBackPressed();
     }
 }
