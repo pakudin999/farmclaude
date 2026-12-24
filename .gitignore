@@ -1,2 +1,5 @@
 src-tauri/target/
 src-tauri/gen/
+android-ujian/.gradle/
+android-ujian/build/
+android-ujian/app/build/

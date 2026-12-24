@@ -3,7 +3,7 @@ name: bina
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md"]
+    paths-ignore: ["**.md", "android-ujian/**", ".github/workflows/apk.yml"]
   workflow_dispatch:
 
 permissions:
