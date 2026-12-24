@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>farmclaude — muat turun</title>
+<style>
+  :root {
+    --soil-0: #1a100f; --soil-1: #2c1b18; --soil-2: #3a241f;
+    --ember: #f0763a; --blood: #d81e2c; --edge: #8a5a50;
+    --ink: #f4ece9; --ink-dim: #c9b6b0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--soil-0); color: var(--ink);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 48px 20px 80px;
+  }
+  .logo { width: 72px; height: 72px; image-rendering: pixelated; margin-bottom: 16px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: 0.3px; }
+  p.tagline { color: var(--ink-dim); margin: 0 0 32px; text-align: center; max-width: 320px; }
+  .card {
+    background: var(--soil-1); border: 1px solid var(--soil-2);
+    border-radius: 16px; padding: 28px 24px; max-width: 420px; width: 100%;
+  }
+  .btn {
+    display: block; text-align: center; text-decoration: none;
+    background: var(--ember); color: var(--soil-0); font-weight: 600;
+    font-size: 17px; padding: 16px; border-radius: 12px; margin-bottom: 10px;
+  }
+  .btn:active { background: #d9632a; }
+  .meta { font-size: 13px; color: var(--ink-dim); text-align: center; margin: 0 0 28px; }
+  ol { padding-left: 22px; margin: 0; }
+  ol li { margin-bottom: 14px; line-height: 1.5; }
+  code { background: var(--soil-2); padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+  .warn {
+    margin-top: 20px; padding: 14px; border-radius: 10px;
+    background: rgba(216,30,44,0.12); border: 1px solid rgba(216,30,44,0.4);
+    font-size: 13px; color: var(--ink-dim);
+  }
+  footer { margin-top: 36px; font-size: 12px; color: var(--edge); text-align: center; }
+  footer a { color: var(--ember); }
+</style>
+</head>
+<body>
+  <svg class="logo" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <rect width="16" height="16" fill="none"/>
+    <g fill="#d81e2c">
+      <rect x="4" y="2" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/>
+      <rect x="3" y="3" width="2" height="1"/><rect x="11" y="3" width="2" height="1"/>
+      <rect x="4" y="4" width="8" height="6"/>
+      <rect x="3" y="10" width="10" height="3"/>
+      <rect x="4" y="13" width="2" height="1"/><rect x="10" y="13" width="2" height="1"/>
+    </g>
+    <g fill="#f0763a">
+      <rect x="4" y="2" width="1" height="2"/><rect x="11" y="2" width="1" height="2"/>
+    </g>
+    <g fill="#1a100f">
+      <rect x="6" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/>
+      <rect x="6" y="8" width="4" height="1"/>
+    </g>
+  </svg>
+  <h1>farmclaude</h1>
+  <p class="tagline">Satu app Android, banyak akaun Claude — setiap satu login sendiri.</p>
+
+  <div class="card">
+    <a class="btn" href="https://github.com/pakudin999/farmclaude/releases/latest/download/farmclaude.apk">
+      ⬇ Muat turun farmclaude.apk
+    </a>
+    <p class="meta">Percuma &middot; Android 8.0 ke atas &middot; ~1 MB</p>
+
+    <ol>
+      <li>Tekan butang di atas. Fail <code>farmclaude.apk</code> akan turun ke folder <b>Download</b> telefon.</li>
+      <li>Buka fail tu. Kalau Android tunjuk amaran <b>“installing unknown apps”</b>, tekan <b>Settings</b>, hidupkan kebenaran untuk app yang kau guna (Chrome / Files), kemudian kembali dan tekan pasang lagi.</li>
+      <li>Buka farmclaude, tekan <b>“+ Tambah akaun pertama”</b>, beri nama, dan login guna <b>e-mel</b> (bukan Google).</li>
+      <li>Nak akaun kedua? Tekan nama akaun di atas untuk buka senarai, kemudian <b>“+ Tambah akaun”</b> lagi.</li>
+    </ol>
+
+    <div class="warn">
+      ⚠️ farmclaude bukan app rasmi Anthropic — ia pembungkus web claude.ai untuk pakai banyak akaun sekaligus. Satu akaun untuk satu orang sahaja.
+    </div>
+  </div>
+
+  <footer>Kod sumber terbuka di <a href="https://github.com/pakudin999/farmclaude">github.com/pakudin999/farmclaude</a></footer>
+</body>
+</html>

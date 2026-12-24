@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
@@ -47,3 +47,13 @@ jobs:
           path: farmclaude.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Terbitkan sebagai pautan muat turun awam
+        if: env.KEYSTORE_B64 != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete terkini --cleanup-tag --yes || true
+          gh release create terkini farmclaude.apk \
+            --title "farmclaude (terkini)" \
+            --notes "Muat turun automatik dari commit ${{ github.sha }}. Pasang terus, tiada perlu login GitHub." \
+            --latest

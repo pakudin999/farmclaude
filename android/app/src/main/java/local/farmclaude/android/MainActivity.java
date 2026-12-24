@@ -152,25 +152,39 @@ public class MainActivity extends Activity {
             name.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
             name.setTextColor(account == active ? EMBER : Color.WHITE);
             row.addView(name, new LinearLayout.LayoutParams(0, dp(56), 1));
-            row.addView(button("Tukar nama", v -> askName("Tukar nama", account.name, text -> {
+            Button rename = button("\u270E", v -> askName("Tukar nama", account.name, text -> {
                 accounts.rename(account, text);
                 if (account == active) title.setText(text + "  \u25BE");
                 showPanel();
-            })));
-            Button delete = button("Buang", v -> askDelete(account));
+            }));
+            rename.setContentDescription("Tukar nama " + account.name);
+            row.addView(rename);
+            Button delete = button("\u2715", v -> askDelete(account));
+            delete.setContentDescription("Buang " + account.name);
             delete.setTextColor(BLOOD);
             row.addView(delete);
             rows.addView(row);
         }
         if (accounts.list.isEmpty()) {
-            TextView empty = label("Belum ada akaun. Tambah satu, kemudian login guna e-mel.", 16);
-            empty.setPadding(dp(20), dp(24), dp(20), dp(8));
-            rows.addView(empty);
+            TextView welcome = label("Selamat datang ke farmclaude", 22);
+            welcome.setPadding(dp(20), dp(28), dp(20), dp(4));
+            rows.addView(welcome);
+            TextView steps = label(
+                    "Satu app, banyak akaun Claude.\n\n"
+                  + "1.  Tekan \u201C+ Tambah akaun\u201D di bawah\n"
+                  + "2.  Beri nama (cth: Kerja, Peribadi)\n"
+                  + "3.  Login guna e-mel (bukan Google)",
+                    15);
+            steps.setTextColor(Color.LTGRAY);
+            steps.setLineSpacing(dp(4), 1f);
+            steps.setPadding(dp(20), 0, dp(20), dp(20));
+            rows.addView(steps);
         }
-        Button add = button("+ Tambah akaun", v ->
+        Button add = button(accounts.list.isEmpty() ? "+ Tambah akaun pertama" : "+ Tambah akaun", v ->
                 askName("Akaun baru", "Akaun " + (accounts.list.size() + 1), text -> open(accounts.add(text))));
         add.setTextColor(EMBER);
-        rows.addView(add, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56)));
+        add.setTextSize(accounts.list.isEmpty() ? 17 : 14);
+        rows.addView(add, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(accounts.list.isEmpty() ? 64 : 56)));
         panel.setVisibility(View.VISIBLE);
     }
 
