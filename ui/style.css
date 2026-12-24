@@ -1,0 +1,61 @@
+body { height: 100vh; display: flex; flex-direction: column; border-right: var(--line) solid var(--soil-3); }
+
+header { display: flex; align-items: center; gap: var(--s2); justify-content: space-between; padding: var(--s4) var(--s4) var(--s3); }
+.brand { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+h1 { font-size: var(--t-3); font-weight: 600; letter-spacing: -0.01em; }
+#count { font-size: var(--t-1); color: var(--ink-3); }
+
+nav { flex: 1; min-height: 0; overflow-y: auto; }
+ul { list-style: none; padding: 0; }
+li { position: relative; display: flex; align-items: center; }
+.row { display: flex; align-items: center; gap: var(--s3); flex: 1; min-width: 0; height: var(--h-row);
+  padding: 0 var(--s4); text-align: left; color: var(--ink-2); }
+li:hover, li:focus-within { background: var(--soil-2); }
+.row:hover { background: var(--soil-2); color: var(--ink-1); }
+.row[aria-current="true"] { background: var(--soil-2); color: var(--ink-1); font-weight: 600; }
+.row[aria-current="true"]::before { content: ""; position: absolute; left: 0; top: var(--s2); bottom: var(--s2);
+  width: var(--rail); background: var(--blood); border-radius: 0 var(--r1) var(--r1) 0; }
+.tile { display: grid; place-items: center; width: var(--tile); height: var(--tile); border-radius: var(--r1);
+  background: var(--plot); color: var(--plot-ink); font-size: var(--t-1); font-weight: 600; flex: none; }
+.acts { display: none; padding-right: var(--s2); }
+li:hover .acts, li:focus-within .acts { display: flex; }
+.icon { display: grid; place-items: center; width: var(--h-small); height: var(--h-small); flex: none;
+  border-radius: var(--r1); color: var(--ink-2); }
+.icon:hover { background: var(--soil-3); color: var(--ink-1); }
+.icon.danger:hover { color: var(--warn); }
+
+.edit { display: flex; align-items: center; gap: var(--s1); flex: 1; min-width: 0; height: var(--h-row);
+  padding: 0 var(--s2) 0 var(--s4); border: 0; }
+.edit .tile { margin-right: var(--s2); }
+.edit input { flex: 1; min-width: 0; height: var(--h-small); padding: 0 var(--s2); background: var(--soil-0);
+  border: var(--line) solid var(--ember); border-radius: var(--r1); outline: 0; user-select: text; }
+
+.confirm { flex-direction: column; align-items: stretch; gap: var(--s2); padding: var(--s3) var(--s4);
+  background: var(--soil-2); }
+.confirm p { color: var(--ink-1); overflow-wrap: anywhere; }
+.confirm div { display: flex; gap: var(--s2); }
+.confirm button { flex: 1; height: var(--h-small); border-radius: var(--r1); border: var(--line) solid var(--edge); }
+.confirm button:hover { background: var(--soil-3); }
+.confirm button:focus { outline: var(--ring) solid var(--ember); outline-offset: var(--ring); }
+.confirm .danger { background: var(--warn); border-color: var(--warn); color: var(--plot-ink); font-weight: 600; }
+.confirm .danger:hover { background: var(--warn); filter: brightness(1.08); }
+
+.name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+#empty { padding: 0 var(--s4) var(--s4); }
+#empty h2 { font-size: var(--t-2); font-weight: 600; margin-bottom: var(--s1); }
+#empty p { color: var(--ink-2); }
+
+#add { padding: var(--s3) var(--s4); border-top: var(--line) solid var(--soil-3); }
+label { display: block; font-size: var(--t-1); color: var(--ink-2); margin-bottom: var(--s1); }
+.field { display: flex; height: var(--h-control); border: var(--line) solid var(--edge); border-radius: var(--r2);
+  background: var(--soil-0); overflow: hidden; transition: border-color var(--fast); }
+.field:focus-within { border-color: var(--ember); }
+.field input { flex: 1; min-width: 0; padding: 0 var(--s2); background: none; border: 0; outline: 0; user-select: text; }
+.field input::placeholder { color: var(--ink-3); }
+.field button { padding: 0 var(--s3); background: var(--ember); color: var(--ember-ink); font-weight: 600; }
+.field button:hover:not(:disabled) { filter: brightness(1.08); }
+#msg { margin-top: var(--s2); color: var(--warn); }
+#msg:empty { display: none; }
+
+footer { padding: var(--s3) var(--s4) var(--s4); color: var(--ink-3); font-size: var(--t-1); }

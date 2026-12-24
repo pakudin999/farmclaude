@@ -1,0 +1,6 @@
+{
+  "identifier": "ui",
+  "description": "Hanya sidebar dan bar tempatan boleh guna fungsi app. Jangan tambah blok remote.",
+  "webviews": ["ui", "bar"],
+  "permissions": ["core:default"]
+}

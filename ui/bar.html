@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>bar</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="bar.css">
+</head>
+<body class="empty">
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 16 16"><path d="M9.5 3.5 5 8l4.5 4.5"/></symbol>
+  <symbol id="i-forward" viewBox="0 0 16 16"><path d="M6.5 3.5 11 8l-4.5 4.5"/></symbol>
+  <symbol id="i-reload" viewBox="0 0 16 16"><path d="M12.5 8a4.5 4.5 0 1 1-1.3-3.2M12.5 3v2.5H10"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7m0-7-7 7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><path d="M4 7.5h8v5H4zM5.5 7.5V5.6a2.5 2.5 0 0 1 5 0v1.9"/></symbol>
+  <symbol id="i-block" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><path d="m4.5 11.5 7-7"/></symbol>
+</svg>
+<div id="strip">
+  <nav id="tabs" aria-label="Tab"></nav>
+  <p id="note" role="status" hidden><svg><use href="#i-block"/></svg><span></span></p>
+</div>
+<form id="address">
+  <button type="button" class="icon" data-step="back" title="Undur" aria-label="Undur"><svg><use href="#i-back"/></svg></button>
+  <button type="button" class="icon" data-step="forward" title="Maju" aria-label="Maju"><svg><use href="#i-forward"/></svg></button>
+  <button type="button" class="icon" data-step="reload" title="Muat semula" aria-label="Muat semula"><svg><use href="#i-reload"/></svg></button>
+  <label class="field"><svg><use href="#i-lock"/></svg>
+    <input id="url" class="mono" aria-label="Alamat" placeholder="Memuat…" spellcheck="false" autocomplete="off">
+  </label>
+</form>
+<main id="welcome">
+  <h1>Tiada akaun dibuka</h1>
+  <p>Pilih akaun di kiri, atau beri nama pada akaun baru untuk mula.</p>
+  <ol>
+    <li><span class="mono">01</span>Setiap akaun ada login sendiri.</li>
+    <li><span class="mono">02</span>Tab baru guna login akaun yang sama.</li>
+    <li><span class="mono">03</span>Hanya claude.ai, claude.com dan anthropic.com dibuka.</li>
+  </ol>
+</main>
+<script src="bar.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>farmclaude</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-edit" viewBox="0 0 16 16"><path d="M3.5 12.5 4 10l6.5-6.5 2 2L6 12zM9.5 4.5l2 2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M3.5 4.5h9M6.5 4.5v-1h3v1M4.5 4.5l.5 8h6l.5-8M6.8 7v3.5M9.2 7v3.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7m0-7-7 7"/></symbol>
+</svg>
+<header>
+  <div class="brand"><svg class="logo" viewBox="0 0 16 16" role="img" aria-label="Logo farmclaude"><rect class="lh" x="1" y="1" width="1" height="1"/><rect class="lh" x="14" y="1" width="1" height="1"/><rect class="lh" x="1" y="2" width="2" height="1"/><rect class="lh" x="13" y="2" width="2" height="1"/><rect class="lh" x="2" y="3" width="2" height="1"/><rect class="lh" x="12" y="3" width="2" height="1"/><rect class="lh" x="2" y="4" width="1" height="1"/><rect class="lr" x="3" y="4" width="10" height="1"/><rect class="lh" x="13" y="4" width="1" height="1"/><rect class="lr" x="2" y="5" width="12" height="1"/><rect class="lr" x="2" y="6" width="1" height="1"/><rect class="ld" x="3" y="6" width="2" height="1"/><rect class="lr" x="5" y="6" width="6" height="1"/><rect class="ld" x="11" y="6" width="2" height="1"/><rect class="lr" x="13" y="6" width="1" height="1"/><rect class="lr" x="2" y="7" width="2" height="1"/><rect class="ld" x="4" y="7" width="2" height="1"/><rect class="lr" x="6" y="7" width="4" height="1"/><rect class="ld" x="10" y="7" width="2" height="1"/><rect class="lr" x="12" y="7" width="2" height="1"/><rect class="lr" x="2" y="8" width="12" height="1"/><rect class="lr" x="2" y="9" width="3" height="1"/><rect class="ld" x="5" y="9" width="6" height="1"/><rect class="lr" x="11" y="9" width="3" height="1"/><rect class="lr" x="2" y="10" width="3" height="1"/><rect class="lw" x="5" y="10" width="1" height="1"/><rect class="lr" x="6" y="10" width="4" height="1"/><rect class="lw" x="10" y="10" width="1" height="1"/><rect class="lr" x="11" y="10" width="3" height="1"/><rect class="lr" x="3" y="11" width="10" height="1"/><rect class="lr" x="3" y="12" width="3" height="1"/><rect class="lr" x="10" y="12" width="3" height="1"/><rect class="lr" x="3" y="13" width="3" height="1"/><rect class="lr" x="10" y="13" width="3" height="1"/></svg><h1 class="mono">farmclaude</h1></div>
+  <span id="count" class="mono"></span>
+</header>
+<section id="empty" hidden>
+  <h2>Belum ada akaun</h2>
+  <p>Beri nama pada akaun pertama di bawah. Setiap akaun simpan login sendiri, berasingan daripada yang lain.</p>
+</section>
+<nav aria-label="Akaun"><ul id="list"></ul></nav>
+<form id="add">
+  <label for="name">Akaun baru</label>
+  <div class="field">
+    <input id="name" maxlength="40" placeholder="Contoh: Kerja" autocomplete="off" required>
+    <button id="submit">Tambah</button>
+  </div>
+  <p id="msg" role="alert"></p>
+</form>
+<footer>
+  <p>Satu akaun, satu orang.</p>
+  <p>Projek bebas, bukan app rasmi Anthropic.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+/* Semua nilai reka bentuk farmclaude. Komponen hanya guna token ini. */
+:root {
+  color-scheme: dark;
+  --soil-0: #0b0706;
+  --soil-1: #150c0a;
+  --soil-2: #211210;
+  --soil-3: #331b17;
+  --soil-4: #522b25;
+  --edge: #8a5a50;
+  --ink-1: #f7ece5;
+  --ink-2: #c7aea4;
+  --ink-3: #9c827a;
+  --ember: #f0763a;
+  --ember-ink: #1a0a05;
+  --blood: #d81e2c;
+  --warn: #ff6b5e;
+  --plot-1: #f0763a;
+  --plot-2: #ff4d4d;
+  --plot-3: #f5a742;
+  --plot-4: #e2573a;
+  --plot-5: #ff7d6b;
+  --plot-ink: #1a0806;
+  --logo-eye: #1a0605;
+  --logo-fang: #fff3e6;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 40px;
+  --r1: 4px;
+  --r2: 8px;
+  --line: 1px;
+  --rail: 3px;
+  --ring: 2px;
+  --h-control: 32px;
+  --h-row: 40px;
+  --h-tabs: 36px;
+  --h-address: 44px;
+  --tile: 26px;
+  --h-small: 26px;
+  --icon: 16px;
+  --tab-max: 220px;
+  --tab-min: 72px;
+  --measure: 46ch;
+
+  --f-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+  --t-1: 12px;
+  --t-2: 13px;
+  --t-3: 15px;
+  --t-4: 22px;
+  --lh: 1.45;
+  --fast: 120ms;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --soil-0: #ffffff;
+    --soil-1: #fbf1ec;
+    --soil-2: #f3e1d9;
+    --soil-3: #e3c8bd;
+    --soil-4: #c29d90;
+    --edge: #96695c;
+    --ink-1: #230d0a;
+    --ink-2: #5c3a33;
+    --ink-3: #7a574f;
+    --ember: #b8430f;
+    --ember-ink: #fff7f2;
+    --blood: #b3121d;
+    --warn: #b3121d;
+    --plot-ink: #fff7f2;
+    --plot-1: #b8430f;
+    --plot-2: #b3121d;
+    --plot-3: #9a5a06;
+    --plot-4: #8f2d1c;
+    --plot-5: #a8402f;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--soil-1); color: var(--ink-1); font: var(--t-2)/var(--lh) var(--f-ui); user-select: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; transition: background var(--fast), color var(--fast); }
+button:disabled { cursor: default; opacity: 0.5; }
+:focus-visible { outline: var(--ring) solid var(--ember); outline-offset: calc(var(--ring) * -1); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+svg { width: var(--icon); height: var(--icon); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.sprite { display: none; }
+.logo { width: var(--tile); height: var(--tile); stroke: none; shape-rendering: crispEdges; }
+.lr { fill: var(--blood); } .lh { fill: var(--ember); } .ld { fill: var(--logo-eye); } .lw { fill: var(--logo-fang); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

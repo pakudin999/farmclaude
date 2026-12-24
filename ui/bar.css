@@ -1,0 +1,40 @@
+body { height: 100vh; overflow: hidden; }
+body.empty #strip, body.empty #address { display: none; }
+body:not(.empty) #welcome { display: none; }
+
+#strip { display: flex; align-items: stretch; height: var(--h-tabs); padding: 0 var(--s2);
+  background: var(--soil-0); border-bottom: var(--line) solid var(--soil-3); }
+nav { display: flex; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.tab { display: flex; align-items: center; flex: 0 1 var(--tab-max); min-width: var(--tab-min);
+  color: var(--ink-2); border-right: var(--line) solid var(--soil-3); }
+.tab:hover { background: var(--soil-1); color: var(--ink-1); }
+.tab.active { background: var(--soil-1); color: var(--ink-1); box-shadow: inset 0 calc(var(--ring) * -1) 0 var(--blood); }
+.tab .pick { flex: 1; min-width: 0; height: 100%; padding: 0 var(--s1) 0 var(--s3); text-align: left;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.icon { display: grid; place-items: center; width: var(--h-control); height: var(--h-control); flex: none;
+  border-radius: var(--r1); color: var(--ink-2); }
+.icon:hover { background: var(--soil-3); color: var(--ink-1); }
+.tab .icon { width: var(--s5); height: var(--s5); margin-right: var(--s1); }
+#new { align-self: center; margin-left: var(--s1); position: sticky; right: 0; background: var(--soil-0); }
+
+#note { display: flex; align-items: center; gap: var(--s2); flex: 0 1 auto; min-width: 0; max-width: 40%; padding: 0 var(--s2);
+  color: var(--warn); }
+#note[hidden] { display: none; }
+#note span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+#address { display: flex; align-items: center; gap: var(--s1); height: var(--h-address); padding: 0 var(--s2);
+  border-bottom: var(--line) solid var(--soil-3); }
+.field { display: flex; align-items: center; gap: var(--s2); flex: 1; min-width: 0; height: var(--h-control);
+  margin-left: var(--s1); padding: 0 var(--s3); background: var(--soil-0); border: var(--line) solid var(--edge);
+  border-radius: var(--r2); color: var(--ink-3); transition: border-color var(--fast); }
+.field:focus-within { border-color: var(--ember); }
+.field input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink-1);
+  font-size: var(--t-1); user-select: text; }
+.field input::placeholder { color: var(--ink-3); font-family: var(--f-ui); }
+
+#welcome { padding: var(--s6); max-width: var(--measure); box-sizing: content-box; }
+#welcome h1 { font-size: var(--t-4); font-weight: 600; letter-spacing: -0.01em; margin-bottom: var(--s2); }
+#welcome p { color: var(--ink-2); font-size: var(--t-3); margin-bottom: var(--s5); }
+ol { list-style: none; padding: 0; border-top: var(--line) solid var(--soil-3); }
+li { display: flex; gap: var(--s4); padding: var(--s3) 0; border-bottom: var(--line) solid var(--soil-3); }
+li span { color: var(--ember); }
